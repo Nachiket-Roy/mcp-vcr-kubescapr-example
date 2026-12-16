@@ -1,0 +1,180 @@
+messages:
+- dir: c2s
+  payload:
+    id: NORM_ID_1
+    jsonrpc: '2.0'
+    method: initialize
+    params:
+      capabilities: {}
+      clientInfo:
+        name: mcp-vcr-kind-recorder
+        version: 0.1.0
+      protocolVersion: '2024-11-05'
+  t: 95
+- dir: c2s
+  payload:
+    jsonrpc: '2.0'
+    method: notifications/initialized
+  t: 95
+- dir: c2s
+  payload:
+    id: NORM_ID_2
+    jsonrpc: '2.0'
+    method: tools/call
+    params:
+      arguments: {}
+      name: list_frameworks
+  t: 95
+- dir: c2s
+  payload:
+    id: NORM_ID_3
+    jsonrpc: '2.0'
+    method: tools/call
+    params:
+      arguments:
+        limit: 5
+        namespace: kubescape
+      name: list_configuration_security_scan_summaries
+  t: 95
+- dir: c2s
+  payload:
+    id: NORM_ID_4
+    jsonrpc: '2.0'
+    method: tools/call
+    params:
+      arguments:
+        framework_name: nsa
+        limit: 5
+        namespace: kubescape
+      name: run_framework_security_scan
+  t: 95
+- dir: s2c
+  payload:
+    id: NORM_ID_1
+    jsonrpc: '2.0'
+    result:
+      capabilities:
+        resources: {}
+        tools: {}
+      protocolVersion: '2024-11-05'
+      serverInfo:
+        name: Kubescape MCP Server
+        version: 0.0.1
+  t: 460
+- dir: s2c
+  payload:
+    id: NORM_ID_3
+    jsonrpc: '2.0'
+    result:
+      content:
+      - text: '{"summaries":[]}'
+        type: text
+  t: 497
+- dir: s2c
+  payload:
+    id: NORM_ID_2
+    jsonrpc: '2.0'
+    result:
+      content:
+      - text: '["AgentRuntimeHardening","AllControls","ArmoBest","DevOpsBest","ISM","MITRE","NSA","SOC2","cis-aks-t1.2.0","cis-aks-t1.8.0","cis-eks-t1.7.0","cis-eks-t1.8.0","cis-gke-v1.9.0","cis-v1.10.0","cis-v1.12.0"]'
+        type: text
+  t: 5946
+- dir: s2c
+  payload:
+    id: NORM_ID_4
+    jsonrpc: '2.0'
+    result:
+      content:
+      - text: '{"compliance_score":73.30684,"framework_name":"NSA","degraded":true,"not_evaluated_controls":2,"total_controls":26,"total_failed":9,"returned_failed":5,"truncated":true,"scan_id":"a4eeb77470e93a8a179fde581933261927873ca29c22290d7485df56980094a1","next_offset":5,"expires_at":"2026-12-17T00:13:01.221686133+05:30","failed_resources":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","controls":[{"controlID":"C-0012","name":"Applications
+          credentials in configuration files","status":{"status":"passed"},"rules":[{"controlConfigurations":{"sensitiveKeyNames":["aws_secret_access_key","azure_batchai_storage_key","azure_batch_key","secret","key","password","pwd","token","jwt","bearer","credential"],"sensitiveKeyNamesAllowed":[],"sensitiveValues":["BEGIN
+          \\w+ PRIVATE KEY","PRIVATE KEY","eyJhbGciO","JWT","Bearer","_key_","_secret_","AKIA[0-9A-Z]{16}","ghp_[0-9A-Za-z]{36}","AIza[0-9A-Za-z\\-_]{35}","xox[baprs]-[0-9A-Za-z]{10,48}"],"sensitiveValuesAllowed":[]},"name":"rule-credentials-in-env-var","status":"passed","subStatus":""}]},{"controlID":"C-0013","name":"Non-root
+          containers","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"non-root-containers","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","fixPath":{"path":"spec.template.spec.containers[0].securityContext.runAsUser","value":"1000"}},{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","fixPath":{"path":"spec.template.spec.containers[0].securityContext.runAsGroup","value":"1000"}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-security-context-9","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0013"}]},{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0013"}]}]}]},{"controlID":"C-0016","name":"Allow
+          privilege escalation","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"rule-allow-privilege-escalation","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","fixPath":{"path":"spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation","value":"false"}},{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","fixPath":{"path":"spec.template.spec.containers[0].securityContext.privileged","value":"false"}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0016"}]}]}]},{"controlID":"C-0017","name":"Immutable
+          container filesystem","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"immutable-container-filesystem","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","fixPath":{"path":"spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem","value":"true"}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-security-context-9","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0017"}]},{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0017"}]}]}]},{"controlID":"C-0030","name":"Ingress
+          and Egress blocked","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"ingress-and-egress-blocked","status":"failed","subStatus":"","exception":[{"guid":"","name":"exclude-kubescape-deployment-security-context-9","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0030"}]},{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0030"}]}]}]},{"controlID":"C-0034","name":"Automatic
+          mapping of service account","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"automount-service-account","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","fixPath":{"path":"spec.template.spec.automountServiceAccountToken","value":"false"}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0034"}]}]}]},{"controlID":"C-0038","name":"Host
+          PID/IPC privileges","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"host-pid-ipc-privileges","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","deletePath":"spec.template.spec.hostPID","fixPath":{"path":"","value":""}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-security-context-9","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0038"}]}]}]},{"controlID":"C-0041","name":"HostNetwork
+          access","status":{"status":"passed"},"rules":[{"name":"host-network-access","status":"passed","subStatus":""}]},{"controlID":"C-0044","name":"Container
+          hostPort","status":{"status":"passed"},"rules":[{"name":"container-hostPort","status":"passed","subStatus":""}]},{"controlID":"C-0046","name":"Insecure
+          capabilities","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"controlConfigurations":{"insecureCapabilities":["SETPCAP","NET_ADMIN","NET_RAW","SYS_MODULE","SYS_RAWIO","SYS_PTRACE","SYS_ADMIN","SYS_BOOT","MAC_OVERRIDE","MAC_ADMIN","PERFMON","ALL","BPF"]},"name":"insecure-capabilities","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","deletePath":"spec.template.spec.containers[0].securityContext.capabilities.add[0]","fixPath":{"path":"","value":""}},{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","deletePath":"spec.template.spec.containers[0].securityContext.capabilities.add[1]","fixPath":{"path":"","value":""}},{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","deletePath":"spec.template.spec.containers[0].securityContext.capabilities.add[2]","fixPath":{"path":"","value":""}},{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","deletePath":"spec.template.spec.containers[0].securityContext.capabilities.add[6]","fixPath":{"path":"","value":""}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0046"}]}]}]},{"controlID":"C-0055","name":"Linux
+          hardening","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"linux-hardening","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","fixPath":{"path":"spec.template.spec.containers[0].securityContext.seccompProfile","value":"YOUR_VALUE"}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-security-context-9","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0055"}]},{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0055"}]}]}]},{"controlID":"C-0057","name":"Privileged
+          container","status":{"status":"failed","subStatus":"w/exceptions"},"rules":[{"name":"rule-privilege-escalation","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/DaemonSet/node-agent","deletePath":"spec.template.spec.containers[0].securityContext.capabilities.add[0]","fixPath":{"path":"","value":""}}],"exception":[{"guid":"","name":"exclude-kubescape-deployment-ingress-and-egress","attributes":{"systemException":true},"policyType":"postureExceptionPolicy","actions":["alertOnly"],"resources":[{"designatorType":"Attributes","attributes":{"kind":"DaemonSet","name":"node-agent","namespace":"kubescape"}}],"posturePolicies":[{"frameworkName":"","controlID":"c-0057"}]}]}]},{"controlID":"C-0270","name":"Ensure
+          CPU limits are set","status":{"status":"passed"},"rules":[{"name":"resources-cpu-limits","status":"passed","subStatus":""}]},{"controlID":"C-0271","name":"Ensure
+          memory limits are set","status":{"status":"passed"},"rules":[{"name":"resources-memory-limits","status":"passed","subStatus":""}]},{"controlID":"C-0292","name":"Nginx
+          Ingress Controller End of Life","status":{"status":"passed"},"rules":[{"name":"detect-nginx-ingress-controller-eol","status":"passed","subStatus":""}]}]},{"resourceID":"apps/v1/kubescape/Deployment/kubescape","controls":[{"controlID":"C-0012","name":"Applications
+          credentials in configuration files","status":{"status":"passed"},"rules":[{"controlConfigurations":{"sensitiveKeyNames":["aws_secret_access_key","azure_batchai_storage_key","azure_batch_key","secret","key","password","pwd","token","jwt","bearer","credential"],"sensitiveKeyNamesAllowed":[],"sensitiveValues":["BEGIN
+          \\w+ PRIVATE KEY","PRIVATE KEY","eyJhbGciO","JWT","Bearer","_key_","_secret_","AKIA[0-9A-Z]{16}","ghp_[0-9A-Za-z]{36}","AIza[0-9A-Za-z\\-_]{35}","xox[baprs]-[0-9A-Za-z]{10,48}"],"sensitiveValuesAllowed":[]},"name":"rule-credentials-in-env-var","status":"passed","subStatus":""}]},{"controlID":"C-0013","name":"Non-root
+          containers","status":{"status":"passed"},"rules":[{"name":"non-root-containers","status":"passed","subStatus":""}]},{"controlID":"C-0016","name":"Allow
+          privilege escalation","status":{"status":"passed"},"rules":[{"name":"rule-allow-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0017","name":"Immutable
+          container filesystem","status":{"status":"passed"},"rules":[{"name":"immutable-container-filesystem","status":"passed","subStatus":""}]},{"controlID":"C-0030","name":"Ingress
+          and Egress blocked","status":{"status":"passed"},"rules":[{"name":"ingress-and-egress-blocked","status":"passed","subStatus":""}]},{"controlID":"C-0034","name":"Automatic
+          mapping of service account","status":{"status":"failed"},"rules":[{"name":"automount-service-account","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/Deployment/kubescape","fixPath":{"path":"spec.template.spec.automountServiceAccountToken","value":"false"}}]}]},{"controlID":"C-0038","name":"Host
+          PID/IPC privileges","status":{"status":"passed"},"rules":[{"name":"host-pid-ipc-privileges","status":"passed","subStatus":""}]},{"controlID":"C-0041","name":"HostNetwork
+          access","status":{"status":"passed"},"rules":[{"name":"host-network-access","status":"passed","subStatus":""}]},{"controlID":"C-0044","name":"Container
+          hostPort","status":{"status":"passed"},"rules":[{"name":"container-hostPort","status":"passed","subStatus":""}]},{"controlID":"C-0046","name":"Insecure
+          capabilities","status":{"status":"passed"},"rules":[{"controlConfigurations":{"insecureCapabilities":["SETPCAP","NET_ADMIN","NET_RAW","SYS_MODULE","SYS_RAWIO","SYS_PTRACE","SYS_ADMIN","SYS_BOOT","MAC_OVERRIDE","MAC_ADMIN","PERFMON","ALL","BPF"]},"name":"insecure-capabilities","status":"passed","subStatus":""}]},{"controlID":"C-0055","name":"Linux
+          hardening","status":{"status":"passed"},"rules":[{"name":"linux-hardening","status":"passed","subStatus":""}]},{"controlID":"C-0057","name":"Privileged
+          container","status":{"status":"passed"},"rules":[{"name":"rule-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0270","name":"Ensure
+          CPU limits are set","status":{"status":"passed"},"rules":[{"name":"resources-cpu-limits","status":"passed","subStatus":""}]},{"controlID":"C-0271","name":"Ensure
+          memory limits are set","status":{"status":"passed"},"rules":[{"name":"resources-memory-limits","status":"passed","subStatus":""}]},{"controlID":"C-0292","name":"Nginx
+          Ingress Controller End of Life","status":{"status":"passed"},"rules":[{"name":"detect-nginx-ingress-controller-eol","status":"passed","subStatus":""}]}]},{"resourceID":"apps/v1/kubescape/Deployment/kubevuln","controls":[{"controlID":"C-0012","name":"Applications
+          credentials in configuration files","status":{"status":"passed"},"rules":[{"controlConfigurations":{"sensitiveKeyNames":["aws_secret_access_key","azure_batchai_storage_key","azure_batch_key","secret","key","password","pwd","token","jwt","bearer","credential"],"sensitiveKeyNamesAllowed":[],"sensitiveValues":["BEGIN
+          \\w+ PRIVATE KEY","PRIVATE KEY","eyJhbGciO","JWT","Bearer","_key_","_secret_","AKIA[0-9A-Z]{16}","ghp_[0-9A-Za-z]{36}","AIza[0-9A-Za-z\\-_]{35}","xox[baprs]-[0-9A-Za-z]{10,48}"],"sensitiveValuesAllowed":[]},"name":"rule-credentials-in-env-var","status":"passed","subStatus":""}]},{"controlID":"C-0013","name":"Non-root
+          containers","status":{"status":"passed"},"rules":[{"name":"non-root-containers","status":"passed","subStatus":""}]},{"controlID":"C-0016","name":"Allow
+          privilege escalation","status":{"status":"passed"},"rules":[{"name":"rule-allow-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0017","name":"Immutable
+          container filesystem","status":{"status":"passed"},"rules":[{"name":"immutable-container-filesystem","status":"passed","subStatus":""}]},{"controlID":"C-0030","name":"Ingress
+          and Egress blocked","status":{"status":"passed"},"rules":[{"name":"ingress-and-egress-blocked","status":"passed","subStatus":""}]},{"controlID":"C-0034","name":"Automatic
+          mapping of service account","status":{"status":"failed"},"rules":[{"name":"automount-service-account","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/Deployment/kubevuln","fixPath":{"path":"spec.template.spec.automountServiceAccountToken","value":"false"}}]}]},{"controlID":"C-0038","name":"Host
+          PID/IPC privileges","status":{"status":"passed"},"rules":[{"name":"host-pid-ipc-privileges","status":"passed","subStatus":""}]},{"controlID":"C-0041","name":"HostNetwork
+          access","status":{"status":"passed"},"rules":[{"name":"host-network-access","status":"passed","subStatus":""}]},{"controlID":"C-0044","name":"Container
+          hostPort","status":{"status":"passed"},"rules":[{"name":"container-hostPort","status":"passed","subStatus":""}]},{"controlID":"C-0046","name":"Insecure
+          capabilities","status":{"status":"passed"},"rules":[{"controlConfigurations":{"insecureCapabilities":["SETPCAP","NET_ADMIN","NET_RAW","SYS_MODULE","SYS_RAWIO","SYS_PTRACE","SYS_ADMIN","SYS_BOOT","MAC_OVERRIDE","MAC_ADMIN","PERFMON","ALL","BPF"]},"name":"insecure-capabilities","status":"passed","subStatus":""}]},{"controlID":"C-0055","name":"Linux
+          hardening","status":{"status":"passed"},"rules":[{"name":"linux-hardening","status":"passed","subStatus":""}]},{"controlID":"C-0057","name":"Privileged
+          container","status":{"status":"passed"},"rules":[{"name":"rule-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0270","name":"Ensure
+          CPU limits are set","status":{"status":"passed"},"rules":[{"name":"resources-cpu-limits","status":"passed","subStatus":""}]},{"controlID":"C-0271","name":"Ensure
+          memory limits are set","status":{"status":"passed"},"rules":[{"name":"resources-memory-limits","status":"passed","subStatus":""}]},{"controlID":"C-0292","name":"Nginx
+          Ingress Controller End of Life","status":{"status":"passed"},"rules":[{"name":"detect-nginx-ingress-controller-eol","status":"passed","subStatus":""}]}]},{"resourceID":"apps/v1/kubescape/Deployment/operator","controls":[{"controlID":"C-0012","name":"Applications
+          credentials in configuration files","status":{"status":"passed"},"rules":[{"controlConfigurations":{"sensitiveKeyNames":["aws_secret_access_key","azure_batchai_storage_key","azure_batch_key","secret","key","password","pwd","token","jwt","bearer","credential"],"sensitiveKeyNamesAllowed":[],"sensitiveValues":["BEGIN
+          \\w+ PRIVATE KEY","PRIVATE KEY","eyJhbGciO","JWT","Bearer","_key_","_secret_","AKIA[0-9A-Z]{16}","ghp_[0-9A-Za-z]{36}","AIza[0-9A-Za-z\\-_]{35}","xox[baprs]-[0-9A-Za-z]{10,48}"],"sensitiveValuesAllowed":[]},"name":"rule-credentials-in-env-var","status":"passed","subStatus":""}]},{"controlID":"C-0013","name":"Non-root
+          containers","status":{"status":"passed"},"rules":[{"name":"non-root-containers","status":"passed","subStatus":""}]},{"controlID":"C-0016","name":"Allow
+          privilege escalation","status":{"status":"passed"},"rules":[{"name":"rule-allow-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0017","name":"Immutable
+          container filesystem","status":{"status":"passed"},"rules":[{"name":"immutable-container-filesystem","status":"passed","subStatus":""}]},{"controlID":"C-0030","name":"Ingress
+          and Egress blocked","status":{"status":"passed"},"rules":[{"name":"ingress-and-egress-blocked","status":"passed","subStatus":""}]},{"controlID":"C-0034","name":"Automatic
+          mapping of service account","status":{"status":"failed"},"rules":[{"name":"automount-service-account","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/Deployment/operator","fixPath":{"path":"spec.template.spec.automountServiceAccountToken","value":"false"}}]}]},{"controlID":"C-0038","name":"Host
+          PID/IPC privileges","status":{"status":"passed"},"rules":[{"name":"host-pid-ipc-privileges","status":"passed","subStatus":""}]},{"controlID":"C-0041","name":"HostNetwork
+          access","status":{"status":"passed"},"rules":[{"name":"host-network-access","status":"passed","subStatus":""}]},{"controlID":"C-0044","name":"Container
+          hostPort","status":{"status":"passed"},"rules":[{"name":"container-hostPort","status":"passed","subStatus":""}]},{"controlID":"C-0046","name":"Insecure
+          capabilities","status":{"status":"passed"},"rules":[{"controlConfigurations":{"insecureCapabilities":["SETPCAP","NET_ADMIN","NET_RAW","SYS_MODULE","SYS_RAWIO","SYS_PTRACE","SYS_ADMIN","SYS_BOOT","MAC_OVERRIDE","MAC_ADMIN","PERFMON","ALL","BPF"]},"name":"insecure-capabilities","status":"passed","subStatus":""}]},{"controlID":"C-0055","name":"Linux
+          hardening","status":{"status":"passed"},"rules":[{"name":"linux-hardening","status":"passed","subStatus":""}]},{"controlID":"C-0057","name":"Privileged
+          container","status":{"status":"passed"},"rules":[{"name":"rule-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0270","name":"Ensure
+          CPU limits are set","status":{"status":"passed"},"rules":[{"name":"resources-cpu-limits","status":"passed","subStatus":""}]},{"controlID":"C-0271","name":"Ensure
+          memory limits are set","status":{"status":"passed"},"rules":[{"name":"resources-memory-limits","status":"passed","subStatus":""}]},{"controlID":"C-0292","name":"Nginx
+          Ingress Controller End of Life","status":{"status":"passed"},"rules":[{"name":"detect-nginx-ingress-controller-eol","status":"passed","subStatus":""}]}]},{"resourceID":"apps/v1/kubescape/Deployment/storage","controls":[{"controlID":"C-0012","name":"Applications
+          credentials in configuration files","status":{"status":"passed"},"rules":[{"controlConfigurations":{"sensitiveKeyNames":["aws_secret_access_key","azure_batchai_storage_key","azure_batch_key","secret","key","password","pwd","token","jwt","bearer","credential"],"sensitiveKeyNamesAllowed":[],"sensitiveValues":["BEGIN
+          \\w+ PRIVATE KEY","PRIVATE KEY","eyJhbGciO","JWT","Bearer","_key_","_secret_","AKIA[0-9A-Z]{16}","ghp_[0-9A-Za-z]{36}","AIza[0-9A-Za-z\\-_]{35}","xox[baprs]-[0-9A-Za-z]{10,48}"],"sensitiveValuesAllowed":[]},"name":"rule-credentials-in-env-var","status":"passed","subStatus":""}]},{"controlID":"C-0013","name":"Non-root
+          containers","status":{"status":"passed"},"rules":[{"name":"non-root-containers","status":"passed","subStatus":""}]},{"controlID":"C-0016","name":"Allow
+          privilege escalation","status":{"status":"passed"},"rules":[{"name":"rule-allow-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0017","name":"Immutable
+          container filesystem","status":{"status":"passed"},"rules":[{"name":"immutable-container-filesystem","status":"passed","subStatus":""}]},{"controlID":"C-0030","name":"Ingress
+          and Egress blocked","status":{"status":"passed"},"rules":[{"name":"ingress-and-egress-blocked","status":"passed","subStatus":""}]},{"controlID":"C-0034","name":"Automatic
+          mapping of service account","status":{"status":"failed"},"rules":[{"name":"automount-service-account","status":"failed","subStatus":"","paths":[{"resourceID":"apps/v1/kubescape/Deployment/storage","fixPath":{"path":"spec.template.spec.automountServiceAccountToken","value":"false"}}]}]},{"controlID":"C-0038","name":"Host
+          PID/IPC privileges","status":{"status":"passed"},"rules":[{"name":"host-pid-ipc-privileges","status":"passed","subStatus":""}]},{"controlID":"C-0041","name":"HostNetwork
+          access","status":{"status":"passed"},"rules":[{"name":"host-network-access","status":"passed","subStatus":""}]},{"controlID":"C-0044","name":"Container
+          hostPort","status":{"status":"passed"},"rules":[{"name":"container-hostPort","status":"passed","subStatus":""}]},{"controlID":"C-0046","name":"Insecure
+          capabilities","status":{"status":"passed"},"rules":[{"controlConfigurations":{"insecureCapabilities":["SETPCAP","NET_ADMIN","NET_RAW","SYS_MODULE","SYS_RAWIO","SYS_PTRACE","SYS_ADMIN","SYS_BOOT","MAC_OVERRIDE","MAC_ADMIN","PERFMON","ALL","BPF"]},"name":"insecure-capabilities","status":"passed","subStatus":""}]},{"controlID":"C-0055","name":"Linux
+          hardening","status":{"status":"passed"},"rules":[{"name":"linux-hardening","status":"passed","subStatus":""}]},{"controlID":"C-0057","name":"Privileged
+          container","status":{"status":"passed"},"rules":[{"name":"rule-privilege-escalation","status":"passed","subStatus":""}]},{"controlID":"C-0270","name":"Ensure
+          CPU limits are set","status":{"status":"passed"},"rules":[{"name":"resources-cpu-limits","status":"passed","subStatus":""}]},{"controlID":"C-0271","name":"Ensure
+          memory limits are set","status":{"status":"passed"},"rules":[{"name":"resources-memory-limits","status":"passed","subStatus":""}]},{"controlID":"C-0292","name":"Nginx
+          Ingress Controller End of Life","status":{"status":"passed"},"rules":[{"name":"detect-nginx-ingress-controller-eol","status":"passed","subStatus":""}]}]}]}'
+        type: text
+  t: 6099
+meta:
+  client_hint: mcp-vcr-kind-recorder
+  protocol_version: '2024-11-05'
+  recorded_at: '2026-12-16T18:32:55.122608Z'
+  schema_version: '1.0'
+  server_command:
+  - kubescape-master
+  - mcpserver
+  session_id: e4a1fa37
+  version: 1
