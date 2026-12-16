@@ -1,0 +1,1972 @@
+messages:
+- dir: c2s
+  payload:
+    id: NORM_ID_1
+    jsonrpc: '2.0'
+    method: initialize
+    params:
+      capabilities: {}
+      clientInfo:
+        name: mcp-vcr-generate
+        version: 0.2.2
+      protocolVersion: '2024-11-05'
+  t: 0
+- dir: s2c
+  payload:
+    id: NORM_ID_1
+    jsonrpc: '2.0'
+    result:
+      capabilities:
+        resources: {}
+        tools: {}
+      protocolVersion: '2024-11-05'
+      serverInfo:
+        name: Kubescape MCP Server
+        version: 0.0.1
+  t: 25
+- dir: c2s
+  payload:
+    jsonrpc: '2.0'
+    method: notifications/initialized
+  t: 30
+- dir: c2s
+  payload:
+    id: NORM_ID_2
+    jsonrpc: '2.0'
+    method: tools/list
+    params: {}
+  t: 40
+- dir: s2c
+  payload:
+    id: NORM_ID_2
+    jsonrpc: '2.0'
+    result:
+      tools:
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Report, from a live cluster scan, which validating and mutating
+          admission webhooks would match a synthetic CREATE request for each collected
+          workload (Pod, ReplicationController, Deployment, StatefulSet, DaemonSet,
+          ReplicaSet, Job, CronJob). Each result is Matched, NotMatched or Indeterminate,
+          with reasons. Matched does not prove a webhook is healthy or enforces anything;
+          NotMatched does not prove a workload is unprotected; Indeterminate is neither.
+          Check ''complete'', the two sources and ''workloads_complete'' before treating
+          an empty or clean-looking result as covering the cluster: the scan is scoped
+          to one control, so workloads of some kinds may not have been collected.
+          Only CREATE is analyzed. Requires list permission on validatingwebhookconfigurations
+          and mutatingwebhookconfigurations.'
+        inputSchema:
+          properties:
+            limit:
+              description: "Maximum number of workloads whose per-webhook results\
+                \ are returned, 1\u20131000 (optional, default 100). 'webhooks' always\
+                \ summarizes every analyzed workload; 'truncated' says whether workload\
+                \ detail was cut."
+              type: number
+          required: []
+          type: object
+        name: analyze_admission_webhook_coverage
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Determine which of the cluster''s live MutatingAdmissionPolicy
+          objects would mutate a specific resource on a given operation (default CREATE),
+          and what each one''s raw CEL mutation expression is. This surfaces implicit
+          mutation that happens at admission time and never appears in the manifest
+          a user applied -- it reports that a policy''s mutation would run and what
+          its expression is, it does not evaluate the expression to compute the resulting
+          object. A match with determinable false is one that might apply rather than
+          one that does: match_conditions lists the CEL gates the apiserver still
+          evaluates on the request.'
+        inputSchema:
+          properties:
+            api_group:
+              description: API group of the resource (omit or empty for the core group,
+                e.g. Pod/ConfigMap)
+              type: string
+            api_version:
+              description: API version of the resource, e.g. v1
+              type: string
+            cluster_scoped:
+              description: Set true for a cluster-scoped resource (namespace is ignored,
+                and any namespaceSelector is treated as non-restricting, matching
+                the Kubernetes API's own documented behavior)
+              type: boolean
+            name:
+              description: Name of the resource
+              type: string
+            namespace:
+              description: Namespace of the resource (omit for a cluster-scoped resource)
+              type: string
+            operation:
+              description: 'Admission operation to check: CREATE, UPDATE, or CONNECT
+                (default CREATE)'
+              type: string
+            resource:
+              description: Plural resource name, e.g. pods, deployments
+              type: string
+            subresource:
+              description: Subresource the request targets, e.g. status or scale (omit
+                for the resource itself). A policy scoped to the resource does not
+                cover its subresources, and the reverse, so this changes which policies
+                match. Scale analysis requires permission to get the scale subresource
+              type: string
+          required:
+          - name
+          - api_version
+          - resource
+          type: object
+        name: analyze_mutating_admission_policy_impact
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Determine whether a specific source pod can reach a specific
+          destination pod (optionally on a given port/protocol), by evaluating every
+          NetworkPolicy in the cluster together -- not just whether a blocking policy
+          exists. Reports allowed, denied, or unknown (when a rule cannot be resolved
+          statically, e.g. a named container port or an IP-block peer, or when a pod
+          on the host network is involved, which most network plugins do not apply
+          NetworkPolicy to) with the specific policy responsible.
+        inputSchema:
+          properties:
+            destination_namespace:
+              description: Namespace of the destination pod
+              type: string
+            destination_pod:
+              description: Name of the destination pod
+              type: string
+            port:
+              description: Destination port to check (optional; omit to check whether
+                any port/protocol pair is allowed by both source egress and destination
+                ingress)
+              type: number
+            protocol:
+              description: 'Protocol for the port check: TCP, UDP, or SCTP (optional,
+                defaults to TCP when port is supplied; ignored when port is omitted,
+                which checks all three protocols)'
+              type: string
+            source_namespace:
+              description: Namespace of the source pod
+              type: string
+            source_pod:
+              description: Name of the source pod
+              type: string
+          required:
+          - source_namespace
+          - source_pod
+          - destination_namespace
+          - destination_pod
+          type: object
+        name: analyze_network_reachability
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Determine every privilege-escalation path reachable from a starting
+          RBAC identity (ServiceAccount, User, or Group) via graph analysis of the
+          cluster's Roles/ClusterRoles/RoleBindings/ClusterRoleBindings -- not just
+          a single-object posture check. Detects impersonation, the escalate/bind
+          verb self-escalation-prevention bypasses, gaining a ServiceAccount's token
+          by running a workload as it (creating a Pod, or a controller such as a Deployment
+          or CronJob, or updating an existing controller), and minting a ServiceAccount
+          token directly via the TokenRequest API, chained across multiple hops. Reports
+          every other identity reachable and whether cluster-admin-equivalent power
+          is reachable at all, however indirectly.
+        inputSchema:
+          properties:
+            name:
+              description: Name of the starting identity
+              type: string
+            namespace:
+              description: Namespace of the starting ServiceAccount (required when
+                subject_kind is ServiceAccount; ignored otherwise)
+              type: string
+            subject_kind:
+              description: 'Kind of the starting identity: ServiceAccount, User, or
+                Group'
+              type: string
+          required:
+          - subject_kind
+          - name
+          type: object
+        name: analyze_rbac_escalation_paths
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Analyze potential secret exposure in Kubernetes workloads and
+          ConfigMaps within a namespace (alias for detect_secret_exposure).
+        inputSchema:
+          properties:
+            namespace:
+              description: Namespace to analyze
+              type: string
+            resource_kind:
+              description: 'Filter by resource kind: Deployment, DaemonSet, StatefulSet,
+                ReplicaSet, Job, CronJob, Pod, ConfigMap (optional)'
+              type: string
+            resource_name:
+              description: Filter by resource name (optional)
+              type: string
+          required:
+          - namespace
+          type: object
+        name: analyze_secret_exposure
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Determine whether a Service (or every Service in a namespace,
+          if service_name is omitted) is reachable from outside the cluster, and by
+          what mechanism: the Service itself being type LoadBalancer or NodePort,
+          spec.externalIPs being set, a networking.k8s.io/v1 Ingress naming it as
+          a backend, or a Gateway API HTTPRoute or GRPCRoute naming it as a backend
+          through an attached Gateway. Existence of an exposing object is treated
+          as intent to expose -- this does not verify an Ingress controller or Gateway
+          implementation is actually running. Each Service''s result carries an ''unclear''
+          note when a cross-namespace HTTPRoute/GRPCRoute backendRef names it and
+          its authorization cannot be determined (ReferenceGrant objects could not
+          be collected); an empty paths list is then not a confirmed all-clear. Cross-namespace
+          references are evaluated against the cluster''s ReferenceGrants (requires
+          list permission on referencegrants.gateway.networking.k8s.io): a matching
+          grant makes the Service exposed, and without one the reference is not exposure.'
+        inputSchema:
+          properties:
+            namespace:
+              description: Namespace to analyze
+              type: string
+            service_name:
+              description: Name of a specific Service to check (optional; omit to
+                report on every Service in the namespace)
+              type: string
+          required:
+          - namespace
+          type: object
+        name: analyze_service_exposure
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Correlate known image vulnerabilities (from already-scanned
+          VulnerabilityManifest objects) with each workload''s NetworkPolicy ingress
+          and egress exposure and its external exposure via a Service/Ingress/Gateway,
+          so findings can be prioritized by whether they are actually reachable --
+          and from where -- rather than by severity alone. Reports each (workload,
+          CVE) pair at or above min_severity together with the widest ingress and
+          egress source/destination classes some NetworkPolicy rule already admits
+          (open/external-cidr/any-namespace/restricted) and every external exposure
+          path (LoadBalancer/NodePort/ExternalIP/Ingress/HTTPRoute/GRPCRoute) already
+          known for that workload''s Service(s). External exposure is best-effort:
+          if the caller lacks permission to list Service/Ingress/Gateway API resources
+          (including referencegrants, which authorize cross-namespace route references),
+          findings are still returned in full (NetworkPolicy exposure is never affected)
+          and a warning is added -- an empty external_exposure is then not confirmation
+          that a workload has no external exposure, only that it could not be determined.'
+        inputSchema:
+          properties:
+            include_identity:
+              description: 'Opt in to an additional "identity" section: for each vulnerable
+                workload, the ServiceAccount it runs as, whether a token is mounted
+                (mounted/not-mounted/unknown), and the existing RBAC escalation analysis
+                of that ServiceAccount -- direct permissions, finite permissions it
+                can gain, identities it can reach, unbounded grants, scope uncertainty
+                and cluster-admin reachability. This is static context about authorization;
+                it does not change any severity and does not establish that a vulnerability
+                is exploitable or that a credential is usable. Omitting it leaves
+                the response unchanged (default false).'
+              type: boolean
+            min_severity:
+              description: 'Minimum vulnerability severity to include: Critical, High,
+                Medium, Low, Negligible (default High)'
+              type: string
+            namespace:
+              description: Restrict to one namespace (optional; omit for cluster-wide)
+              type: string
+          required: []
+          type: object
+        name: analyze_vulnerability_exposure
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: "Compute the exact, deterministic YAML patch for failed controls,\
+          \ from either local IaC (path) or an existing posture report JSON (report_path),\
+          \ which may be a live-cluster report. Derives Kubescape's official yq-based\
+          \ fixes and returns the patched YAML as a string; a cluster resource's patched\
+          \ manifest is returned in rendered_manifests, a file's in files. DOES NOT\
+          \ modify any file on disk and DOES NOT change the cluster \u2014 the caller\
+          \ decides whether to write or apply the returned content. items lists every\
+          \ failed (resource, control) pair with a classification and the fixer's\
+          \ own reason; controls with no automatic fix are also listed in unfixed_controls\
+          \ and must not be fixed by guesswork. Use list_controls to discover valid\
+          \ IDs."
+        inputSchema:
+          properties:
+            base_path:
+              description: Directory a file-backed report's files must stay inside.
+                Required with report_path for a report of a file, directory or git
+                scan, because the report itself names where those files are; ignored
+                for a cluster report, which has none. Not allowed with path.
+              type: string
+            control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to remediate: a comma-separated string (e.g.
+                "C-0013,C-0017") or an array of strings (e.g. ["C-0013"]). At least
+                one ID is required. With path, identifiers must resolve in the policy
+                catalog (numeric C-<digits> IDs also match equivalent zero-padding
+                when unambiguous, e.g. C-13 matches C-0013). With report_path, match
+                findings by control ID, ignoring case and surrounding whitespace.
+                Numeric C-<digits> IDs match regardless of zero-padding.'
+            path:
+              description: Absolute or relative path to the local YAML file or directory
+                to scan and remediate (e.g., /path/to/manifest.yaml). Exactly one
+                of path or report_path is required.
+              type: string
+            report_path:
+              description: Path to an existing Kubescape posture report JSON file
+                (kubescape scan --format json) to plan remediation from instead of
+                scanning. Exactly one of path or report_path is required.
+              type: string
+            skip_control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Optional control IDs to skip: a comma-separated string
+                (e.g. "C-0013,C-0017") or an array of strings (e.g. ["C-0013"]). Takes
+                precedence over control_ids when selecting fixes in either mode. Matching
+                ignores case and surrounding whitespace, and numeric C-<digits> IDs
+                match regardless of zero-padding. With path, included IDs must still
+                resolve in the policy catalog even if skipped.'
+          required:
+          - control_ids
+          type: object
+        name: apply_remediation
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Generate a ValidatingAdmissionPolicyBinding manifest for a policy
+          in the embedded CEL admission policy library, validated like `kubescape
+          vap create-policy-binding`. Name the policy with exactly one of policy_name
+          (see list_admission_policies) or control_id. Read-only: it returns the YAML
+          in manifest and any scope warnings in warnings, and does not create or apply
+          anything in a cluster. Kubescape''s ValidatingAdmissionPolicy support is
+          experimental.'
+        inputSchema:
+          properties:
+            binding_name:
+              description: Name of the binding (a DNS-1123 subdomain)
+              type: string
+            control_id:
+              description: Kubescape control ID whose policy to bind (e.g. C-0016).
+                Exactly one of policy_name or control_id is required
+              type: string
+            labels:
+              description: Object label selector entries as key=value or key==value
+              items:
+                type: string
+              type: array
+            namespaces:
+              description: Namespaces to narrow the binding to. Narrows only namespaced
+                resources; cluster-scoped ones are never exempted
+              items:
+                type: string
+              type: array
+            parameter_reference:
+              description: Name of the object the policy reads as params. Required
+                for a policy that declares a paramKind, rejected for one that declares
+                none
+              type: string
+            policy_name:
+              description: Name of the ValidatingAdmissionPolicy to bind. Exactly
+                one of policy_name or control_id is required
+              type: string
+            resource_rules:
+              description: Restrict the binding to group/version/resource entries
+                the policy already matches (e.g. apps/v1/deployments, /v1/pods). Omit
+                to bind everything the policy matches
+              items:
+                type: string
+              type: array
+            validation_actions:
+              description: 'Actions to take when the policy fails: Deny, Warn, Audit.
+                Deny and Warn cannot be combined. Defaults to ["Deny"]'
+              items:
+                type: string
+              type: array
+          required:
+          - binding_name
+          type: object
+        name: create_admission_policy_binding
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Detect potential secret exposure in Kubernetes workloads and
+          ConfigMaps within a namespace. Analyzes container env configurations, envFrom
+          references, and ConfigMap data for exposed plain-text credentials and high-confidence
+          secret patterns.
+        inputSchema:
+          properties:
+            namespace:
+              description: Namespace to analyze
+              type: string
+            resource_kind:
+              description: 'Filter by resource kind: Deployment, DaemonSet, StatefulSet,
+                ReplicaSet, Job, CronJob, Pod, ConfigMap (optional)'
+              type: string
+            resource_name:
+              description: Filter by resource name (optional)
+              type: string
+          required:
+          - namespace
+          type: object
+        name: detect_secret_exposure
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Compare two already-produced Kubescape scan report files (JSON)
+          and return what changed, reusing the same comparison engine as "kubescape
+          diff"/--baseline. Works for posture reports (kubescape scan --format json),
+          reporting new, resolved, unchanged, and incomparable control failures, and
+          for image vulnerability reports (kubescape scan image --format json), reporting
+          new, resolved, and unchanged CVEs. Unchanged findings are only counted unless
+          include_unchanged is true. Both reports must be the same kind; comparing
+          a posture report against a vulnerability report is rejected rather than
+          silently treated as comparable.
+        inputSchema:
+          properties:
+            base_report:
+              description: Path to the baseline/base Kubescape scan report JSON file
+              type: string
+            head_report:
+              description: Path to the current/head Kubescape scan report JSON file
+              type: string
+            include_unchanged:
+              description: Also list the findings that are the same in both reports
+                (default false; counts.unchanged always gives their number)
+              type: boolean
+            min_severity:
+              description: 'Minimum finding severity to include: Critical, High, Medium,
+                Low (optional)'
+              type: string
+          required:
+          - base_report
+          - head_report
+          type: object
+        name: diff_reports
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Propose and dry-run a YAML/JSON patch against a cluster resource.
+          Includes strict validation barriers.
+        inputSchema:
+          properties:
+            namespace:
+              description: Namespace of the resource (optional for cluster-scoped)
+              type: string
+            patch_json:
+              description: JSON representation of the patch to apply
+              type: string
+            patch_type:
+              description: 'Patch type to apply (optional, default: strategic-merge-patch;
+                alternatives: merge-patch, json-patch)'
+              type: string
+            resource_kind:
+              description: Kind of resource to patch (e.g. pods)
+              type: string
+            resource_name:
+              description: Name of the resource to patch
+              type: string
+          required:
+          - resource_kind
+          - resource_name
+          - patch_json
+          type: object
+        name: dry_run_remediation
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Evaluate a CEL (Common Expression Language) rule against a JSON
+          resource object.
+        inputSchema:
+          properties:
+            cel_expression:
+              description: The CEL expression to evaluate (e.g. 'object.metadata.name
+                == "test"')
+              type: string
+            resource_json:
+              description: The JSON representation of the resource to evaluate against
+              type: string
+          required:
+          - cel_expression
+          - resource_json
+          type: object
+        name: evaluate_cel_rule
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Explain a Kubescape security control by ID, returning its metadata
+          (name, description, severity, remediation guidance, and whether it has an
+          auto-fix available through kubescape fix) and optionally including failing
+          resources and specific failed paths from a local manifest (path) or an existing
+          posture report JSON (report_path).
+        inputSchema:
+          properties:
+            base_path:
+              description: Optional base directory that files referenced in report_path
+                must stay inside.
+              type: string
+            control_id:
+              description: The control ID to explain (e.g. "C-0017").
+              type: string
+            path:
+              description: Optional path to a local YAML manifest file or directory
+                to scan for control failures.
+              type: string
+            report_path:
+              description: Optional path to an existing Kubescape posture report JSON
+                file to extract control failures from.
+              type: string
+          required:
+          - control_id
+          type: object
+        name: explain_control
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: 'List the resources that fail one configuration control, such
+          as C-0016, in a namespace, read from the configuration scan summaries that
+          Kubescape stores on every install. The answer starts with counts over every
+          resource whose summary includes the control: by status, and the failing
+          ones by kind. Then it lists up to limit failing resources, sorted by kind,
+          namespace and name. When it is truncated, narrow_with gives how many failing
+          resources each kind would leave: narrow with kind rather than reading every
+          resource. A control that no summary in the namespace includes is answered
+          with zero counts and a note. To read every resource of a kind beyond the
+          maximum limit, page through list_configuration_security_scan_summaries.
+          For a resource''s failed paths and how to fix them, use get_configuration_security_scan_manifest
+          with control_id (stored only when continuous scanning is enabled). Use list_controls
+          for what a control checks.'
+        inputSchema:
+          properties:
+            control_id:
+              description: The control's ID, for example C-0016 (case is ignored)
+              type: string
+            kind:
+              description: Only list failing resources of this kind, for example Deployment
+                (optional, case is ignored). The counts are over every kind
+              type: string
+            limit:
+              description: Maximum number of failing resources to list (optional,
+                default 50, maximum 500)
+              type: number
+            namespace:
+              description: Namespace to read (optional, default all namespaces). A
+                workload's summary is stored in the workload's namespace; summaries
+                of cluster-scoped and RBAC resources are in 'kubescape'
+              type: string
+          required:
+          - control_id
+          type: object
+        name: failing_resources_by_control
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Generate a ValidatingAdmissionPolicy manifest for a policy in
+          the embedded CEL admission policy library, validated like `kubescape vap
+          generate-policy`. Name the policy with exactly one of policy_name (see list_admission_policies)
+          or control_id (e.g. C-0016). Only controls that already have a CEL/VAP implementation
+          in the embedded library are supported; for anything else, an error is returned.
+          Read-only: it returns the YAML in manifest and does not create or apply
+          anything in a cluster. Kubescape''s ValidatingAdmissionPolicy support is
+          experimental.'
+        inputSchema:
+          properties:
+            control_id:
+              description: Kubescape control ID whose policy to generate (e.g. C-0016).
+                Exactly one of control_id or policy_name is required
+              type: string
+            policy_name:
+              description: Name of the ValidatingAdmissionPolicy to generate (see
+                list_admission_policies). Exactly one of control_id or policy_name
+                is required
+              type: string
+          required: []
+          type: object
+        name: generate_vap
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Get configuration drift patches (e.g. readOnlyRootFilesystem,
+          drop capabilities) by comparing a workload's runtime ContainerProfile against
+          its static manifest. Useful for suggesting security posture hardening.
+        inputSchema:
+          properties:
+            namespace:
+              description: Namespace of the profile/workload (optional, defaults to
+                'default')
+              type: string
+            profile_name:
+              description: Name of the container profile to compute drift for.
+              type: string
+            workload_kind:
+              description: Kind of the workload (e.g., Pod, Deployment, DaemonSet,
+                StatefulSet, ReplicaSet, Job, CronJob).
+              type: string
+            workload_name:
+              description: Name of the workload to compare against (e.g., my-deployment).
+              type: string
+          required:
+          - profile_name
+          - workload_name
+          - workload_kind
+          type: object
+        name: get_configuration_drift
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: Get details of a specific security configuration scan result.
+          Most controls in a result usually passed; set status to "failed" to get
+          only the controls that need fixing. If the answer is too large, set summary
+          to list the controls without their rules, then set control_id to page through
+          one control's paths and rules.
+        inputSchema:
+          properties:
+            control_id:
+              description: Return one control, for example C-0017, and a page of its
+                paths (what failed and how to fix it, with the rule that reported
+                it; a rule with no paths is listed once) instead of the whole result
+                (optional; not with status, min_severity or summary)
+              type: string
+            limit:
+              description: 'With summary: maximum number of controls to return; with
+                control_id: maximum number of paths and rules without paths (optional,
+                default 100, maximum 500)'
+              type: number
+            manifest_name:
+              description: Name of the configuration manifest to get details for (get
+                this from the list_configuration_security_scan_manifests tool)
+              type: string
+            min_severity:
+              description: 'Only return controls at or above this severity: Critical,
+                High, Medium or Low (optional)'
+              type: string
+            namespace:
+              description: Namespace of the manifest, as returned by list_configuration_security_scan_manifests
+                (optional; if omitted, the manifest is looked up by name in every
+                namespace)
+              type: string
+            object_version:
+              description: 'The object_version of the previous page (optional): if
+                the scan changed since, for example after a rescan, the call fails
+                with OBJECT_CHANGED instead of returning a page of the new version;
+                then start again from offset 0'
+              type: string
+            offset:
+              description: 'With summary or control_id: number of controls or paths
+                to skip; pass the previous response''s next_offset to get the next
+                page (optional, default 0)'
+              type: number
+            status:
+              description: 'Only return controls with these statuses, comma-separated:
+                failed, passed, skipped (optional; by default every control is returned)'
+              type: string
+            summary:
+              description: Return only each control's ID, name, severity and status,
+                without its rules and paths, a page at a time (optional, default false);
+                works with status and min_severity
+              type: boolean
+          required:
+          - manifest_name
+          type: object
+        name: get_configuration_security_scan_manifest
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: 'Get details of a specific container profile. A busy container''s
+          profile can be large: set section to page through one of its lists (what
+          it executed, opened, called, and its network traffic) instead of getting
+          the whole profile. A profile written by a user can describe several containers:
+          the section answer lists them in containers, and container selects one.'
+        inputSchema:
+          properties:
+            container:
+              description: 'With section, for a profile that describes several containers:
+                the container to read, by name, or as group/name (containers, initContainers
+                or ephemeralContainers) when a name is in two groups (optional)'
+              type: string
+            limit:
+              description: 'With section: maximum number of entries to return (optional,
+                default 100, maximum 500)'
+              type: number
+            namespace:
+              description: Namespace of the profile, as returned by list_container_profiles
+                (optional; if omitted, the profile is looked up by name in every namespace)
+              type: string
+            object_version:
+              description: 'The object_version of the previous page (optional): if
+                the profile changed since, for example after a rescan, the call fails
+                with OBJECT_CHANGED instead of returning a page of the new version;
+                then start again from offset 0'
+              type: string
+            offset:
+              description: 'With section: number of entries to skip; pass the previous
+                response''s next_offset to get the next page (optional, default 0)'
+              type: number
+            profile_name:
+              description: Name of the container profile to get details for (get this
+                from the list_container_profiles tool)
+              type: string
+            section:
+              description: Return only this list of the profile, a page at a time
+                (optional; by default the whole profile is returned)
+              enum:
+              - execs
+              - opens
+              - syscalls
+              - capabilities
+              - endpoints
+              - identifiedCallStacks
+              - ingress
+              - egress
+              type: string
+          required:
+          - profile_name
+          type: object
+        name: get_container_profile
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Read another page of a completed scan without rescanning. Use
+          scan_id and next_offset from a scan response, in the same MCP session. Results
+          expire after 10 minutes and may be evicted sooner. Absence of next_offset
+          means there are no more pages.
+        inputSchema:
+          properties:
+            limit:
+              description: "Page size, 1\u2013100 (default 100)"
+              type: number
+            offset:
+              description: Offset from next_offset (default 0)
+              type: number
+            scan_id:
+              description: Scan identifier from the initial response
+              type: string
+          required:
+          - scan_id
+          type: object
+        name: get_scan_results
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'List the ValidatingAdmissionPolicies in the CEL admission policy
+          library embedded in Kubescape, with the Kubescape control each one implements
+          (controlID), whether it reads parameters (takesParams), its failurePolicy
+          and the resources it matches. Read-only: it does not create, bind or apply
+          any policy. Kubescape''s ValidatingAdmissionPolicy support is experimental.'
+        inputSchema:
+          properties: {}
+          required: []
+          type: object
+        name: list_admission_policies
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: Discover available security configuration scan results at workload
+          level (this returns a list of manifests, not the scan results themselves,
+          to get the scan results, use the get_configuration_security_scan_manifest
+          tool)
+        inputSchema:
+          properties:
+            continue:
+              description: Optional Kubernetes continuation token for pagination
+              type: string
+            limit:
+              description: Maximum number of manifests per page (optional, default
+                and maximum 100); lower it if a page is too large, then page with
+                continue
+              type: number
+            namespace:
+              description: Namespace to list (optional, default all namespaces). A
+                workload's scan is stored in the workload's namespace; scans of cluster-scoped
+                resources are in 'kubescape'
+              type: string
+          required: []
+          type: object
+        name: list_configuration_security_scan_manifests
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: 'List configuration scan results per resource: the failed controls
+          (ID and severity) and the number of controls by status. Summaries are stored
+          on every install; the full manifests behind get_configuration_security_scan_manifest
+          are stored only when continuous scanning is enabled. kind, name and workload_namespace
+          identify the scanned resource; for RBAC subjects the exact name is not stored,
+          so name_label gives the name as a label value instead (at most 63 characters,
+          may differ from the real name). Use list_controls for what a control checks.'
+        inputSchema:
+          properties:
+            continue:
+              description: Optional Kubernetes continuation token for pagination
+              type: string
+            limit:
+              description: Maximum number of summaries per page (optional, default
+                and maximum 100); lower it if a page is too large, then page with
+                continue
+              type: number
+            min_severity:
+              description: 'Only list failed controls at or above this severity, and
+                only resources that have one: Critical, High, Medium or Low (optional).
+                A page can then be empty while continue is set'
+              type: string
+            namespace:
+              description: Filter by namespace (optional, default all namespaces).
+                A workload's summary is stored in the workload's namespace; summaries
+                of cluster-scoped and RBAC resources are in 'kubescape'
+              type: string
+          required: []
+          type: object
+        name: list_configuration_security_scan_summaries
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: Discover available container profiles at workload level (this
+          returns a list of profiles, not the profile results themselves, to get the
+          profile results, use the get_container_profile tool)
+        inputSchema:
+          properties:
+            continue:
+              description: Optional Kubernetes continuation token for pagination
+              type: string
+            limit:
+              description: Maximum number of profiles per page (optional, default
+                and maximum 100); lower it if a page is too large, then page with
+                continue
+              type: number
+            namespace:
+              description: Namespace to list (optional, default all namespaces). A
+                container's profile is stored in its workload's namespace
+              type: string
+          required: []
+          type: object
+        name: list_container_profiles
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: List the available security controls with their IDs, names, and
+          the frameworks they belong to. Returns total, returned, truncated, and controls;
+          pass framework or search to filter and use next_offset to request the next
+          page. Use a returned ID as a control_ids value in scan_controls.
+        inputSchema:
+          properties:
+            framework:
+              description: Only return the controls of this framework, e.g. "NSA"
+                (optional, case-insensitive; see list_frameworks)
+              type: string
+            limit:
+              description: Maximum number of controls to return (optional, default
+                100, maximum 500)
+              type: number
+            offset:
+              description: Number of controls to skip; pass the previous response's
+                next_offset to get the next page (optional, default 0)
+              type: number
+            search:
+              description: Substring to search for in control IDs, names, or frameworks
+                (optional, case-insensitive; e.g. "privileged", "container", "CIS-1.1")
+              type: string
+          required: []
+          type: object
+        name: list_controls
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: List configurable control parameters, their resolved values,
+          descriptions, and the security controls that consume them. Pass control_id
+          to inspect parameters affecting a specific control, or search to filter
+          by keyword.
+        inputSchema:
+          properties:
+            control_id:
+              description: Optional control ID (e.g. "C-0016") to only list configuration
+                inputs read by that control
+              type: string
+            search:
+              description: Optional keyword to filter configuration entries by name,
+                title, description, or control ID case-insensitively
+              type: string
+          required: []
+          type: object
+        name: list_controls_config
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: List the names of all security frameworks available for scanning
+          (e.g. nsa, mitre, cis-v1.23-t1.0.1). Use a returned name as the framework_name
+          argument to run_framework_security_scan.
+        inputSchema:
+          properties:
+            search:
+              description: Optional substring to filter framework names case-insensitively
+                (e.g. "cis")
+              type: string
+          required: []
+          type: object
+        name: list_frameworks
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: List the packages in an image SBOM (name, version, type, purl,
+          licenses), sorted by name. Returns a page of results (see limit/offset)
+          with the total count. Use name or package_type to look for specific packages.
+        inputSchema:
+          properties:
+            limit:
+              description: Maximum number of packages to return (optional, default
+                100, maximum 500)
+              type: number
+            name:
+              description: Only packages whose name contains this text, case-insensitive
+                (optional)
+              type: string
+            namespace:
+              description: Namespace of the SBOM (optional, default kubescape)
+              type: string
+            object_version:
+              description: 'The object_version of the previous page (optional): if
+                the SBOM changed since, for example after a rescan, the call fails
+                with OBJECT_CHANGED instead of returning a page of the new version;
+                then start again from offset 0'
+              type: string
+            offset:
+              description: Number of packages to skip; pass the previous response's
+                next_offset to get the next page (optional, default 0)
+              type: number
+            package_type:
+              description: Only packages of this type, for example deb, rpm, apk,
+                npm, python, go-module, java-archive (optional)
+              type: string
+            sbom_name:
+              description: Name of the SBOM, as returned by list_sboms
+              type: string
+          required:
+          - sbom_name
+          type: object
+        name: list_sbom_packages
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: Discover the image SBOMs stored in the cluster, without their
+          content. Use list_sbom_packages to read the packages of one. Kubescape stores
+          them in its own namespace (usually kubescape).
+        inputSchema:
+          properties:
+            continue:
+              description: Optional Kubernetes continuation token for pagination
+              type: string
+            limit:
+              description: Maximum number of SBOMs per page (optional, default and
+                maximum 100); lower it if a page is too large, then page with continue
+              type: number
+            namespace:
+              description: Namespace to list (optional, default all namespaces)
+              type: string
+          required: []
+          type: object
+        name: list_sboms
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: 'List the vulnerabilities in a given manifest, one entry per
+          CVE and affected package, most severe first. The answer starts with counts
+          of every entry by severity and fixable; when it is truncated, narrow_with
+          gives how many entries each stricter filter (min_severity, fixable_only)
+          would leave: narrow with those rather than paging through every entry. Long
+          text fields are left out unless include_details is true. A workload''s filtered
+          report holds only the vulnerabilities in packages loaded at runtime; for
+          one, the answer also counts the image''s other vulnerabilities and marks
+          each entry loaded yes, no or unknown (see loaded_only).'
+        inputSchema:
+          properties:
+            fixable_only:
+              description: Only return vulnerabilities that have a fixed version (optional,
+                default false)
+              type: boolean
+            include_details:
+              description: Include description, CVSS, URLs, advisories and data source
+                for each entry, and fix_data_source when the fixed version comes from
+                another source (optional, default false; makes the response much larger)
+              type: boolean
+            limit:
+              description: Maximum number of entries to return (optional, default
+                100, maximum 500)
+              type: number
+            loaded_only:
+              description: Only return vulnerabilities in packages loaded at runtime
+                (optional). Needs a workload's filtered report (list_vulnerability_manifests
+                with level workload), where it defaults to true; set it to false to
+                also list the image's other vulnerabilities, marked loaded no when
+                the report was made from the container's completed profile, unknown
+                otherwise
+              type: boolean
+            manifest_name:
+              description: Name of the manifest to list vulnerabilities from
+              type: string
+            min_severity:
+              description: 'Minimum severity to include: Critical, High, Medium, Low,
+                Negligible (optional; by default every severity, including unclassified
+                ones, is returned)'
+              type: string
+            namespace:
+              description: Namespace of the manifest (optional, default kubescape)
+              type: string
+            object_version:
+              description: 'The object_version of the previous page (optional): if
+                the manifest changed since, for example after a rescan, the call fails
+                with OBJECT_CHANGED instead of returning a page of the new version;
+                then start again from offset 0'
+              type: string
+            offset:
+              description: Number of entries to skip; pass the previous response's
+                next_offset to get the next page (optional, default 0)
+              type: number
+          required:
+          - manifest_name
+          type: object
+        name: list_vulnerabilities_in_manifest
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: Discover available vulnerability manifests at image and workload
+          levels. Kubescape stores them in its own namespace (usually kubescape).
+        inputSchema:
+          properties:
+            continue:
+              description: Optional Kubernetes continuation token for pagination
+              type: string
+            level:
+              description: Type of vulnerability manifests to list
+              enum:
+              - image
+              - workload
+              - both
+              type: string
+            limit:
+              description: Maximum number of manifests per page (optional, default
+                and maximum 100); lower it if a page is too large, then page with
+                continue
+              type: number
+            namespace:
+              description: Namespace to list (optional, default all namespaces)
+              type: string
+          required: []
+          type: object
+        name: list_vulnerability_manifests
+      - annotations:
+          destructiveHint: false
+          idempotentHint: true
+          openWorldHint: false
+          readOnlyHint: true
+        description: List the vulnerability matches (full grype records) for a given
+          CVE in a given manifest, one per affected package and vulnerability source.
+          Returns a page of results (see limit/offset) with the total count.
+        inputSchema:
+          properties:
+            cve_id:
+              description: ID of the CVE to list matches for
+              type: string
+            limit:
+              description: Maximum number of matches to return (optional, default
+                20, maximum 100)
+              type: number
+            manifest_name:
+              description: Name of the manifest to list vulnerabilities from
+              type: string
+            namespace:
+              description: Namespace of the manifest (optional, default kubescape)
+              type: string
+            object_version:
+              description: 'The object_version of the previous page (optional): if
+                the manifest changed since, for example after a rescan, the call fails
+                with OBJECT_CHANGED instead of returning a page of the new version;
+                then start again from offset 0'
+              type: string
+            offset:
+              description: Number of matches to skip; pass the previous response's
+                next_offset to get the next page (optional, default 0)
+              type: number
+          required:
+          - manifest_name
+          - cve_id
+          type: object
+        name: list_vulnerability_matches_for_cve
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: "Predict which workloads in a namespace would fail Pod Security\
+          \ Standards (PSS v1.37) enforcement at a given level (Privileged, Baseline,\
+          \ or Restricted) and report exactly what violates per container. Use this\
+          \ to assess the blast radius before enabling PSS enforcement \u2014 answers\
+          \ 'what would break if I enforced Baseline/Restricted on this namespace?'\
+          \ without touching the cluster's admission configuration. Reports namespace-level\
+          \ summary (total/passing/failing/current effective level) and per-workload\
+          \ violation details. Evaluates Deployments, DaemonSets, StatefulSets, ReplicaSets,\
+          \ Jobs, CronJobs, and standalone Pods."
+        inputSchema:
+          properties:
+            level:
+              description: 'Target PSS level: Privileged, Baseline, or Restricted
+                (optional; defaults to Restricted)'
+              type: string
+            namespace:
+              description: Namespace to analyze
+              type: string
+            workload_name:
+              description: Name of a specific workload to check (optional; omit to
+                report on every workload in the namespace)
+              type: string
+          required:
+          - namespace
+          type: object
+        name: predict_pss_compliance
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Run an on-demand, live Framework security scan (e.g. nsa, mitre)
+          and return the failed resources along with the compliance score.
+        inputSchema:
+          properties:
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            exclude_kinds:
+              description: Comma-separated Kubernetes resource kinds to exclude (optional,
+                case-insensitive; e.g. "Job,CronJob")
+              type: string
+            exclude_namespaces:
+              description: Comma-separated namespaces to exclude from the scan (optional,
+                e.g. "kube-system,kube-public")
+              type: string
+            framework_name:
+              description: Name of the framework to scan (e.g. nsa, mitre, cis-v1.23-t1.0.1)
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            include_kinds:
+              description: Comma-separated Kubernetes resource kinds to include (optional,
+                case-insensitive; e.g. "Deployment,DaemonSet")
+              type: string
+            label_selector:
+              description: Kubernetes label selector to filter collected resources
+                (optional, e.g. "app=web,env!=dev")
+              type: string
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            namespace:
+              description: Namespace to scope the Framework scan (optional, defaults
+                to cluster-wide if omitted)
+              type: string
+          required:
+          - framework_name
+          type: object
+        name: run_framework_security_scan
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Run an on-demand, live Network security scan (evaluating only
+          ingress and egress block policies) and return the failed resources.
+        inputSchema:
+          properties:
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            exclude_kinds:
+              description: Comma-separated Kubernetes resource kinds to exclude (optional,
+                case-insensitive; e.g. "Job,CronJob")
+              type: string
+            exclude_namespaces:
+              description: Comma-separated namespaces to exclude from the scan (optional,
+                e.g. "kube-system,kube-public")
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            include_kinds:
+              description: Comma-separated Kubernetes resource kinds to include (optional,
+                case-insensitive; e.g. "Deployment,DaemonSet")
+              type: string
+            label_selector:
+              description: Kubernetes label selector to filter collected resources
+                (optional, e.g. "app=web,env!=dev")
+              type: string
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            namespace:
+              description: Namespace to scope the Network scan (optional, defaults
+                to cluster-wide if omitted)
+              type: string
+          required: []
+          type: object
+        name: run_network_security_scan
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Run an on-demand, live RBAC security scan (evaluating only over-permissive
+          cluster bindings) and return the failed resources.
+        inputSchema:
+          properties:
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            exclude_kinds:
+              description: Comma-separated Kubernetes resource kinds to exclude (optional,
+                case-insensitive; e.g. "Job,CronJob")
+              type: string
+            exclude_namespaces:
+              description: Comma-separated namespaces to exclude from the scan (optional,
+                e.g. "kube-system,kube-public")
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            include_kinds:
+              description: Comma-separated Kubernetes resource kinds to include (optional,
+                case-insensitive; e.g. "Deployment,DaemonSet")
+              type: string
+            label_selector:
+              description: Kubernetes label selector to filter collected resources
+                (optional, e.g. "app=web,env!=dev")
+              type: string
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            namespace:
+              description: Namespace to scope the RBAC scan (optional, defaults to
+                cluster-wide if omitted)
+              type: string
+          required: []
+          type: object
+        name: run_rbac_security_scan
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Run an on-demand, live security scan restricted to a given set
+          of controls by control ID (e.g. C-0012, C-0017) and return the failed resources.
+          Use list_controls to discover valid IDs first.
+        inputSchema:
+          properties:
+            control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to scan: a comma-separated string (e.g. "C-0012,C-0017")
+                or an array of strings (e.g. ["C-0012","C-0017"]). At least one ID
+                is required.'
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            exclude_kinds:
+              description: Comma-separated Kubernetes resource kinds to exclude (optional,
+                case-insensitive; e.g. "Job,CronJob")
+              type: string
+            exclude_namespaces:
+              description: Comma-separated namespaces to exclude from the scan (optional,
+                e.g. "kube-system,kube-public")
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            include_kinds:
+              description: Comma-separated Kubernetes resource kinds to include (optional,
+                case-insensitive; e.g. "Deployment,DaemonSet")
+              type: string
+            label_selector:
+              description: Kubernetes label selector to filter collected resources
+                (optional, e.g. "app=web,env!=dev")
+              type: string
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            namespace:
+              description: Namespace to scope the scan (optional, defaults to cluster-wide
+                if omitted)
+              type: string
+          required:
+          - control_ids
+          type: object
+        name: scan_controls
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Run an on-demand container image vulnerability scan against a
+          remote registry image without requiring a Kubernetes cluster or the Kubescape
+          Operator. Returns severity summary counts, KEV/EPSS/fixable metadata, and
+          the highest-severity vulnerabilities; long-running scans return status='running'
+          with a scan_id that can be polled and paged via get_scan_results.
+        inputSchema:
+          properties:
+            async:
+              description: Return immediately with status='running' and scan_id for
+                polling via get_scan_results (optional, default false)
+              type: boolean
+            image:
+              description: Container image registry reference to scan (e.g. "python:3.11-slim",
+                "ghcr.io/kubescape/kubescape:v3.0.0"). Local filesystem paths and
+                archive schemes are rejected.
+              type: string
+            limit:
+              description: "Maximum number of vulnerabilities to return per page,\
+                \ 1\u2013100 (optional, default 100)"
+              type: number
+            min_severity:
+              description: 'Minimum vulnerability severity to include: Critical, High,
+                Medium, Low, Negligible (optional, default High)'
+              type: string
+            only_fixable:
+              description: Only include vulnerabilities that have a fixed version
+                (optional, default false)
+              type: boolean
+            platform:
+              description: Target OCI platform (optional, e.g. "linux/amd64", "linux/arm64",
+                or "arm64")
+              type: string
+          required:
+          - image
+          type: object
+        name: scan_image
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Scan local Infrastructure-as-Code (Helm charts, Kustomize, YAML)
+          for security misconfigurations
+        inputSchema:
+          properties:
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            exclude_kinds:
+              description: Comma-separated Kubernetes resource kinds to exclude (optional,
+                case-insensitive; e.g. "Job,CronJob")
+              type: string
+            framework:
+              description: Framework to scan against (optional, defaults to nsa)
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            include_kinds:
+              description: Comma-separated Kubernetes resource kinds to include (optional,
+                case-insensitive; e.g. "Deployment,DaemonSet")
+              type: string
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            path:
+              description: Absolute or relative path to the local directory or file
+                (e.g., /path/to/helm-chart or /path/to/manifest.yaml)
+              type: string
+          required:
+          - path
+          type: object
+        name: scan_local_iac
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Scan local Infrastructure-as-Code (Helm charts, Kustomize, YAML)
+          for specific controls by control ID. Use list_controls to discover valid
+          IDs. Prefer scan_local_iac when you want full framework coverage.
+        inputSchema:
+          properties:
+            control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to scan against: a comma-separated string
+                (e.g. "C-0012,C-0017") or an array of strings (e.g. ["C-0012","C-0017"]).
+                At least one ID is required.'
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            exclude_kinds:
+              description: Comma-separated Kubernetes resource kinds to exclude (optional,
+                case-insensitive; e.g. "Job,CronJob")
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            include_kinds:
+              description: Comma-separated Kubernetes resource kinds to include (optional,
+                case-insensitive; e.g. "Deployment,DaemonSet")
+              type: string
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            path:
+              description: Absolute or relative path to the local directory or file
+                (e.g., /path/to/helm-chart or /path/to/manifest.yaml)
+              type: string
+          required:
+          - path
+          - control_ids
+          type: object
+        name: scan_local_iac_controls
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Scan a Kubernetes YAML or JSON manifest string in memory for
+          security misconfigurations, without requiring a file path. Supports multi-document
+          YAML manifests.
+        inputSchema:
+          properties:
+            control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to scan against: a comma-separated string
+                (e.g. "C-0012,C-0017") or an array of strings (optional). Overrides
+                framework when provided.'
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            exclude_kinds:
+              description: Comma-separated Kubernetes resource kinds to exclude (optional,
+                case-insensitive; e.g. "Job,CronJob")
+              type: string
+            framework:
+              description: Framework to scan against (optional, defaults to nsa)
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            include_kinds:
+              description: Comma-separated Kubernetes resource kinds to include (optional,
+                case-insensitive; e.g. "Deployment,DaemonSet")
+              type: string
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            manifest:
+              description: Raw YAML or JSON Kubernetes manifest content (can contain
+                multiple documents separated by '---')
+              type: string
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+          required:
+          - manifest
+          type: object
+        name: scan_manifest
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Scan a slice of resources to support granular, token-budgeted
+          chunks. Returns simplified objects with name, namespace, labels, annotations,
+          creationTimestamp, ownerReferences, and spec. Used to avoid overloading
+          context windows for large clusters.
+        inputSchema:
+          properties:
+            continue:
+              description: Continue token for pagination (optional)
+              type: string
+            include_status:
+              description: Include status section of each resource (optional, defaults
+                to false; increases response size)
+              type: boolean
+            limit:
+              description: Number of resources to fetch in this slice (default 10)
+              type: number
+            namespace:
+              description: Namespace (optional, defaults to all)
+              type: string
+            resource_kind:
+              description: Kind of resource (e.g. pods, deployments)
+              type: string
+          required:
+          - resource_kind
+          type: object
+        name: scan_resource_slice
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Scan a single named Kubernetes workload (e.g. one Deployment)
+          for misconfigurations and return its failed controls. Prefer this over scan_controls
+          or run_framework_security_scan when you already know which workload you
+          care about: only the rules that apply to that resource''s kind are evaluated,
+          so it is much cheaper and returns far fewer results. Scans the live cluster
+          by default, or local manifests when path is given.'
+        inputSchema:
+          properties:
+            exceptions:
+              description: Path to a Kubescape exceptions JSON file to apply during
+                the scan (optional)
+              type: string
+            exclude_controls:
+              anyOf:
+              - type: 'null'
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control IDs to exclude from the scan: a comma-separated
+                string (e.g. "C-0012,C-0017") or an array of strings (optional)'
+            framework:
+              description: Framework to scan against (optional, defaults to the full
+                workload control set).
+              type: string
+            honor_inline_exceptions:
+              description: Honor kubescape.io/skip-* annotations on resources as inline
+                exception policies (optional, default false)
+              type: boolean
+            limit:
+              description: "Maximum number of failed resources to return on the initial\
+                \ page, 1\u2013100 (optional, default 100)"
+              type: number
+            max_severity:
+              description: 'Maximum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            min_severity:
+              description: 'Minimum control severity to include in the scan results:
+                Critical, High, Medium, Low (optional, case-insensitive)'
+              type: string
+            namespace:
+              description: 'Namespace of the workload (optional; defaults to ''default''
+                for live-cluster scans, or unconstrained when path is provided). Pass
+                ''*'' to search across all namespaces in a live cluster (requires
+                cluster-wide list permissions). Note: the workload identifier prefix
+                (if any) and this parameter must not conflict.'
+              type: string
+            path:
+              description: Optional path to local YAML manifests. When set, the workload
+                is resolved from those files instead of the live cluster.
+              type: string
+            workload:
+              description: 'Workload identifier as <kind>[.<version>[.<group>]]/<name>,
+                optionally namespace-qualified: "Deployment/nginx", "default/Deployment/nginx",
+                or "Deployment.v1.apps/nginx". A non-built-in kind (CRD) must include
+                its version and group.'
+              type: string
+          required:
+          - workload
+          type: object
+        name: scan_workload
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: Preview fixes for security findings as a unified git-compatible
+          diff and structured plan without modifying files. Operates in dry-run mode
+          from either local IaC (path) or an existing posture report JSON (report_path).
+          Returns a unified diff, file-by-file changes, items classification, and
+          unfixed controls. Control IDs are optional; if omitted, fixes are suggested
+          for all failing controls.
+        inputSchema:
+          properties:
+            base_path:
+              description: Directory a file-backed report's files must stay inside.
+                Required with report_path for a report of a file, directory or git
+                scan, because the report itself names where those files are; ignored
+                for a cluster report, which has none. Not allowed with path.
+              type: string
+            control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Optional control IDs to remediate: a comma-separated string
+                (e.g. "C-0013,C-0017") or an array of strings (e.g. ["C-0013"]). If
+                omitted, fixes are suggested for all failing controls. With path,
+                identifiers must resolve in the policy catalog (numeric C-<digits>
+                IDs also match equivalent zero-padding when unambiguous, e.g. C-13
+                matches C-0013). With report_path, match findings by control ID, ignoring
+                case and surrounding whitespace. Numeric C-<digits> IDs match regardless
+                of zero-padding.'
+            path:
+              description: Absolute or relative path to the local YAML file or directory
+                to scan and suggest fixes for (e.g., /path/to/manifest.yaml). Exactly
+                one of path or report_path is required.
+              type: string
+            report_path:
+              description: Path to an existing Kubescape posture report JSON file
+                (kubescape scan --format json) to suggest fixes from. Exactly one
+                of path or report_path is required.
+              type: string
+            skip_control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Optional control IDs to skip: a comma-separated string
+                (e.g. "C-0013,C-0017") or an array of strings (e.g. ["C-0013"]). Takes
+                precedence over control_ids when selecting fixes in either mode. Matching
+                ignores case and surrounding whitespace, and numeric C-<digits> IDs
+                match regardless of zero-padding. With path, included IDs must still
+                resolve in the policy catalog even if skipped.'
+          required: []
+          type: object
+        name: suggest_fix
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Check, without running a scan, whether control identifiers resolve
+          against the policy catalog the way scan_controls resolves them. Each identifier
+          is a control ID (e.g. C-0286) or a framework section number (e.g. CIS-3.1.1),
+          case-insensitive. Reports which identifiers resolve to which control, which
+          are unknown, which section numbers are ambiguous, and which name a control
+          already named by an earlier identifier. Read-only: it needs no cluster access.
+          If the policy bundle is still loading or cannot be read it returns an error
+          rather than reporting identifiers as unknown.'
+        inputSchema:
+          properties:
+            control_ids:
+              anyOf:
+              - type: string
+              - items:
+                  type: string
+                type: array
+              description: 'Control identifiers to check: a comma-separated string
+                (e.g. "C-0012,CIS-3.1.1") or an array of strings. At least one is
+                required.'
+          required:
+          - control_ids
+          type: object
+        name: validate_scan_selection
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Check whether findings listed by apply_remediation are fixed,
+          after the caller has applied the changes to local IaC. Rescans path once
+          and returns one verdict per item, in input order: resolved only when the
+          original resource is found in the fresh scan and the control is reported
+          as passed with a complete scan; still_failing when the control is reported
+          as failed; unverified, with a reason code, whenever that cannot be established.
+          A missing resource or control is never a resolution: IaC resource IDs depend
+          on the file path relative to the scan root and the document''s position
+          in its file, so a renamed or moved file, a reordered document or a different
+          path root all show up as resource_not_found. Read-only: it does not apply
+          patches or modify any file.'
+        inputSchema:
+          properties:
+            items:
+              description: The items array returned by apply_remediation, passed unchanged.
+                Only resource_id and control.id are read. Items without a resource_id
+                (not_evaluated items) are returned as unverified.
+              items:
+                properties:
+                  control:
+                    properties:
+                      id:
+                        type: string
+                    required:
+                    - id
+                    type: object
+                  resource_id:
+                    type: string
+                required:
+                - resource_id
+                - control
+                type: object
+              type: array
+            path:
+              description: The same local YAML file or directory root that was passed
+                to apply_remediation, now holding the applied changes.
+              type: string
+          required:
+          - path
+          - items
+          type: object
+        name: verify_remediation
+      - annotations:
+          destructiveHint: false
+          idempotentHint: false
+          openWorldHint: true
+          readOnlyHint: true
+        description: 'Answer "what should I fix first, and why?" for the vulnerabilities
+          Kubescape has already stored. Ranks workloads by their most urgent vulnerability,
+          scoring each one on five signals: severity; loaded (is the vulnerable package
+          loaded at runtime, from the filtered report); exposure (reachable from outside
+          the cluster, from other namespaces, or isolated); blast radius (what the
+          workload''s ServiceAccount can do); and fixable (does a fixed version exist).
+          Each workload says why it is ranked where it is. Read-only; it never starts
+          a scan. Use namespace, min_severity, exposure, loaded_only and fixable_only
+          to narrow the answer rather than raising limit.'
+        inputSchema:
+          properties:
+            exposure:
+              description: 'Only rank workloads with these exposure values, comma-separated:
+                external, open, unknown, isolated (optional)'
+              type: string
+            fixable_only:
+              description: Only count findings with a fixed version (optional)
+              type: boolean
+            limit:
+              description: How many workloads to return, 1 to 50 (default 10)
+              type: number
+            loaded_only:
+              description: Only count findings whose package is loaded at runtime;
+                "unknown" is kept because it is not proof the package is unused (optional)
+              type: boolean
+            min_severity:
+              description: 'Lowest vulnerability severity to consider: Critical, High,
+                Medium, Low, Negligible (default High)'
+              type: string
+            namespace:
+              description: Only rank workloads in this namespace (optional; omit for
+                the whole cluster)
+              type: string
+            top_findings:
+              description: How many findings to list per workload, 0 to 20 (default
+                3). Counts always cover every finding.
+              type: number
+          required: []
+          type: object
+        name: what_to_fix_first
+  t: 65
+meta:
+  client_hint: mcp-vcr-generate
+  protocol_version: '2024-11-05'
+  recorded_at: '2026-12-16T13:36:32.794468Z'
+  schema_version: '1.0'
+  server_command:
+  - kubescape
+  - mcpserver
+  session_id: ab8b4c34
+  version: 1
