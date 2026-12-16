@@ -5,9 +5,9 @@ Example repository demonstrating [MCP-VCR](https://github.com/MCP-VCR/mcp-vcr) c
 ## Baseline Snapshot
 
 - **File**: `snapshots/kubescape-master.yaml`
-- **Kubescape commit**: `24056367` (`master`)
+- **Kubescape commit**: `2405636` (`master`)
 - **Transport**: `stdio`
-- **Tools discovered**: 47
+- **Tools discovered**: 51 (up from 47 in an earlier `master` snapshot—caught automatically by `drift-check`)
 
 Generated with:
 
