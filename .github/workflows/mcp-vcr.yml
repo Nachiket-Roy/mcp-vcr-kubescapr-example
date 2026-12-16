@@ -31,7 +31,7 @@ jobs:
           go build -o /usr/local/bin/kubescape .
 
       - name: Install mcp-vcr
-        run: pip install git+https://github.com/Nachiket-Roy/mcp-vcr.git
+        run: pip install mcp-vcr==0.2.2
 
       - name: Replay baseline snapshot
         run: mcp-vcr replay snapshots/kubescape-master.yaml -- kubescape mcpserver
@@ -58,7 +58,7 @@ jobs:
           go build -o /usr/local/bin/kubescape .
 
       - name: Install mcp-vcr
-        run: pip install git+https://github.com/Nachiket-Roy/mcp-vcr.git
+        run: pip install mcp-vcr==0.2.2
 
       - name: Generate latest snapshot and diff against baseline
         run: |

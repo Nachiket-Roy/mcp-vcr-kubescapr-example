@@ -1,6 +1,6 @@
 # mcp-vcr-kubescapr-example
 
-Example repository demonstrating [MCP-VCR](https://github.com/Nachiket-Roy/mcp-vcr) contract testing against [Kubescape](https://github.com/kubescape/kubescape) (`kubescape mcpserver`).
+Example repository demonstrating [MCP-VCR](https://github.com/MCP-VCR/mcp-vcr) contract testing against [Kubescape](https://github.com/kubescape/kubescape) (`kubescape mcpserver`).
 
 ## Baseline Snapshot
 
